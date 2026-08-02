@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: #ffffff;
+  color: #161329;
+  font-family: "Inter", sans-serif;
+}
+
+.font-display {
+  font-family: "Anton", sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* Signature waveform divider — echoes the voice-over roots of the platform */
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+}
+.waveform span {
+  display: block;
+  width: 3px;
+  background: currentColor;
+  border-radius: 2px;
+  animation: wv 1.2s ease-in-out infinite;
+}
+.waveform span:nth-child(1) { height: 40%; animation-delay: -1.1s; }
+.waveform span:nth-child(2) { height: 80%; animation-delay: -0.9s; }
+.waveform span:nth-child(3) { height: 50%; animation-delay: -0.7s; }
+.waveform span:nth-child(4) { height: 100%; animation-delay: -0.5s; }
+.waveform span:nth-child(5) { height: 60%; animation-delay: -0.3s; }
+.waveform span:nth-child(6) { height: 30%; animation-delay: -0.1s; }
+.waveform span:nth-child(7) { height: 70%; animation-delay: -0.2s; }
+
+@keyframes wv {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waveform span { animation: none; }
+}
+
+/* Ambient gradient blobs behind the hero — brand-colored, soft, in motion */
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.45;
+  animation: drift 14s ease-in-out infinite;
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.08); }
+  66% { transform: translate(-20px, 25px) scale(0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blob { animation: none; }
+}
+
+/* Fine grain texture overlay for depth on flat dark backgrounds */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Infinite scrolling category marquee */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: scroll-left 28s linear infinite;
+}
+@keyframes scroll-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* Stamp effect used on the Creative Card verification badge */
+.stamp {
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  transform: rotate(-8deg);
+}
