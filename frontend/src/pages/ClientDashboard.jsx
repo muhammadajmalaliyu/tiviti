@@ -41,7 +41,7 @@ export default function ClientDashboard() {
         </div>
         <Link
           to="/opportunities/new"
-          className="bg-magenta text-inkdeep font-semibold px-5 py-2.5 rounded-full hover:bg-tangerine transition-colors"
+          className="bg-magenta text-white font-semibold px-5 py-2.5 rounded-full hover:bg-tangerine transition-colors"
         >
           + Post Opportunity
         </Link>
@@ -121,7 +121,7 @@ export default function ClientDashboard() {
                           />
                           <button
                             onClick={() => updateStatus(a._id, "Hired")}
-                            className="text-xs bg-tangerine text-inkdeep font-semibold px-3 py-1.5 rounded-full"
+                            className="text-xs bg-tangerine text-white font-semibold px-3 py-1.5 rounded-full"
                           >
                             Hire
                           </button>
@@ -134,7 +134,7 @@ export default function ClientDashboard() {
                           {a.commission?.toLocaleString()}
                           <button
                             onClick={() => complete(a._id)}
-                            className="ml-3 text-xs bg-magenta text-inkdeep font-semibold px-3 py-1.5 rounded-full"
+                            className="ml-3 text-xs bg-magenta text-white font-semibold px-3 py-1.5 rounded-full"
                           >
                             Mark Complete
                           </button>

@@ -36,8 +36,8 @@ router.get("/:id", async (req, res) => {
   res.json(opp);
 });
 
-// POST /api/opportunities - client posts a job
-router.post("/", protect, requireRole("client"), async (req, res) => {
+// POST /api/opportunities - client or admin posts a job
+router.post("/", protect, requireRole("client", "admin"), async (req, res) => {
   try {
     const opp = await Opportunity.create({ ...req.body, postedBy: req.user._id });
     res.status(201).json(opp);

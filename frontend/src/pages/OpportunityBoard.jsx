@@ -42,7 +42,7 @@ export default function OpportunityBoard() {
             onClick={() => setCategory(c)}
             className={`text-xs font-mono uppercase px-3 py-1.5 rounded-full border transition-colors ${
               category === c
-                ? "bg-magenta border-magenta text-inkdeep"
+                ? "bg-magenta border-magenta text-white"
                 : "border-line text-mute hover:border-tangerine"
             }`}
           >

@@ -49,7 +49,7 @@ export default function Register() {
             key={r}
             onClick={() => setRole(r)}
             className={`flex-1 py-2 rounded-full text-sm font-medium transition-colors ${
-              role === r ? "bg-magenta text-inkdeep" : "text-mute"
+              role === r ? "bg-magenta text-white" : "text-mute"
             }`}
           >
             {r === "creative" ? "I'm a Creative" : "I'm Hiring"}
@@ -104,7 +104,7 @@ export default function Register() {
 
         <button
           type="submit"
-          className="w-full bg-magenta text-inkdeep font-semibold py-3 rounded-lg hover:bg-tangerine transition-colors"
+          className="w-full bg-magenta text-white font-semibold py-3 rounded-lg hover:bg-tangerine transition-colors"
         >
           Create Account
         </button>

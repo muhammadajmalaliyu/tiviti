@@ -128,7 +128,7 @@ export default function CreativeDashboard() {
             />
             Available for work
           </label>
-          <button className="bg-magenta text-inkdeep font-semibold px-6 py-2.5 rounded-full hover:bg-tangerine transition-colors">
+          <button className="bg-magenta text-white font-semibold px-6 py-2.5 rounded-full hover:bg-tangerine transition-colors">
             Save Profile
           </button>
           {saved && <span className="text-tangerine text-sm ml-3">Saved.</span>}
@@ -160,7 +160,7 @@ export default function CreativeDashboard() {
             value={portfolioItem.caption}
             onChange={(e) => setPortfolioItem({ ...portfolioItem, caption: e.target.value })}
           />
-          <button className="bg-line text-paper px-4 py-2 rounded-lg text-sm hover:bg-tangerine hover:text-inkdeep transition-colors">
+          <button className="bg-line text-paper px-4 py-2 rounded-lg text-sm hover:bg-tangerine hover:text-white transition-colors">
             Add
           </button>
         </form>

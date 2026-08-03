@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import logo from "../assets/tiviti-logo.png";
 
 const CATEGORIES = [
   "Voice-over",
@@ -23,9 +22,7 @@ export default function Home() {
         <div className="blob w-72 h-72 bg-sky bottom-0 left-1/3" />
         <div className="grain" />
 
-        <div className="relative max-w-6xl mx-auto px-6 pt-16 pb-20">
-          <img src={logo} alt="TIVITI" className="h-20 w-auto mb-8" />
-
+        <div className="relative max-w-6xl mx-auto px-6 pt-24 pb-20">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-magenta mb-6">
             Casting Call · Now Open
           </p>

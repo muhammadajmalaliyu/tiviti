@@ -65,7 +65,7 @@ export default function OpportunityDetail() {
           />
           <button
             type="submit"
-            className="bg-magenta text-inkdeep font-semibold px-6 py-3 rounded-full hover:bg-tangerine transition-colors"
+            className="bg-magenta text-white font-semibold px-6 py-3 rounded-full hover:bg-tangerine transition-colors"
           >
             Apply for This Gig
           </button>

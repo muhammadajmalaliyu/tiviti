@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../api/client.js";
 
 const LEVELS = ["Registered", "Verified", "Pro", "Recommended"];
@@ -26,8 +27,18 @@ export default function AdminDashboard() {
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-14">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-tangerine mb-2">Admin</p>
-      <h1 className="font-display text-4xl tracking-wide mb-8">TIVITI CONTROL ROOM</h1>
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-tangerine mb-2">Admin</p>
+          <h1 className="font-display text-4xl tracking-wide">TIVITI CONTROL ROOM</h1>
+        </div>
+        <Link
+          to="/opportunities/new"
+          className="bg-brand-gradient text-white font-semibold px-5 py-2.5 rounded-full hover:opacity-90 transition-opacity"
+        >
+          + Broadcast Opportunity
+        </Link>
+      </div>
 
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10 font-mono text-sm text-center">

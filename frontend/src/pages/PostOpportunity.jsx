@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/client.js";
+import { useAuth } from "../api/AuthContext.jsx";
 
 const CATEGORIES = [
   "Voice-over",
@@ -14,6 +15,7 @@ const CATEGORIES = [
 ];
 
 export default function PostOpportunity() {
+  const { user } = useAuth();
   const [form, setForm] = useState({
     title: "",
     category: "Voice-over",
@@ -45,7 +47,7 @@ export default function PostOpportunity() {
         requirements: { gender: form.gender, ageRange: form.ageRange },
       };
       await api.post("/opportunities", payload);
-      navigate("/dashboard/client");
+      navigate(user?.role === "admin" ? "/admin" : "/dashboard/client");
     } catch (err) {
       setError(err.response?.data?.message || "Could not post opportunity");
     }
@@ -56,7 +58,14 @@ export default function PostOpportunity() {
 
   return (
     <div className="max-w-xl mx-auto px-6 py-16">
-      <h1 className="font-display text-3xl tracking-wide mb-8">POST AN OPPORTUNITY</h1>
+      <h1 className="font-display text-3xl tracking-wide mb-2">POST AN OPPORTUNITY</h1>
+      {user?.role === "admin" && (
+        <p className="text-mute text-sm mb-6">
+          Broadcasting a job on behalf of a client (e.g. one that came in via
+          WhatsApp) — this goes straight onto the Opportunity Board for every
+          registered creative to see and apply to.
+        </p>
+      )}
       <form onSubmit={submit} className="space-y-4">
         <input
           required
@@ -139,7 +148,7 @@ export default function PostOpportunity() {
 
         <button
           type="submit"
-          className="w-full bg-magenta text-inkdeep font-semibold py-3 rounded-lg hover:bg-tangerine transition-colors"
+          className="w-full bg-magenta text-white font-semibold py-3 rounded-lg hover:bg-tangerine transition-colors"
         >
           Post Opportunity
         </button>

@@ -51,7 +51,7 @@ export default function Login() {
         {error && <p className="text-magenta text-sm">{error}</p>}
         <button
           type="submit"
-          className="w-full bg-magenta text-inkdeep font-semibold py-3 rounded-lg hover:bg-tangerine transition-colors"
+          className="w-full bg-magenta text-white font-semibold py-3 rounded-lg hover:bg-tangerine transition-colors"
         >
           Sign In
         </button>

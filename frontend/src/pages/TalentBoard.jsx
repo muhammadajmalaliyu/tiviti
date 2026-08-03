@@ -54,7 +54,7 @@ export default function TalentBoard() {
             onClick={() => setCategory(c)}
             className={`text-xs font-mono uppercase px-3 py-1.5 rounded-full border transition-colors ${
               category === c
-                ? "bg-tangerine border-tangerine text-inkdeep"
+                ? "bg-tangerine border-tangerine text-white"
                 : "border-line text-mute hover:border-tangerine"
             }`}
           >
