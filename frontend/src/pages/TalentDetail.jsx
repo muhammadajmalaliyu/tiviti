@@ -22,6 +22,12 @@ export default function TalentDetail() {
           </span>
           <h1 className="font-display text-4xl tracking-wide mt-1">{profile.professionalName}</h1>
           <p className="text-mute mt-1">{profile.location}</p>
+          {(profile.user?.email || profile.user?.phone) && (
+            <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-sm text-sky mt-2">
+              {profile.user?.phone && <span>{profile.user.phone}</span>}
+              {profile.user?.email && <span>{profile.user.email}</span>}
+            </div>
+          )}
         </div>
         <span className="stamp font-mono text-xs uppercase px-3 py-1.5 text-tangerine border-tangerine">
           {profile.verification?.level}

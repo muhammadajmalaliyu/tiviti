@@ -83,7 +83,8 @@ export default function Register() {
           onChange={(e) => setForm({ ...form, password: e.target.value })}
         />
         <input
-          placeholder="Phone (optional)"
+          required
+          placeholder="Phone number"
           className="w-full bg-inkdeep border border-line rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-tangerine"
           value={form.phone}
           onChange={(e) => setForm({ ...form, phone: e.target.value })}

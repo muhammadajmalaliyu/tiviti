@@ -7,21 +7,54 @@ const LEVELS = ["Registered", "Verified", "Pro", "Recommended"];
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [creatives, setCreatives] = useState([]);
+  const [clients, setClients] = useState([]);
   const [applications, setApplications] = useState([]);
   const [opportunities, setOpportunities] = useState([]);
+  const [loadError, setLoadError] = useState("");
 
   const load = () => {
-    api.get("/admin/stats").then((res) => setStats(res.data));
-    api.get("/admin/creatives").then((res) => setCreatives(res.data));
-    api.get("/admin/applications", { params: { status: "Hired" } }).then((res) =>
-      setApplications(res.data)
-    );
-    api.get("/admin/opportunities").then((res) => setOpportunities(res.data));
+    setLoadError("");
+    const calls = [
+      ["stats", api.get("/admin/stats"), setStats, (r) => r.data],
+      ["creatives", api.get("/admin/creatives"), setCreatives, (r) => r.data],
+      ["clients", api.get("/admin/clients"), setClients, (r) => r.data],
+      [
+        "applications",
+        api.get("/admin/applications", { params: { status: "Hired" } }),
+        setApplications,
+        (r) => r.data,
+      ],
+      ["opportunities", api.get("/admin/opportunities"), setOpportunities, (r) => r.data],
+    ];
+    calls.forEach(([name, promise, setter, extract]) => {
+      promise
+        .then((res) => setter(extract(res)))
+        .catch((err) => {
+          // Surfaced in the console instead of failing silently, so a
+          // missing/misconfigured endpoint shows up immediately instead of
+          // just quietly rendering as an empty list.
+          console.error(`[admin] failed to load ${name}:`, err.response?.status, err.message);
+          setLoadError(
+            `Couldn't load "${name}" (${err.response?.status || "network error"}) — check the console for details.`
+          );
+        });
+    });
   };
   useEffect(load, []);
 
   const setLevel = async (id, level) => {
     await api.put(`/admin/creatives/${id}/verify`, { level });
+    load();
+  };
+
+  const setUserStatus = async (userId, isActive) => {
+    await api.put(`/admin/users/${userId}/status`, { isActive });
+    load();
+  };
+
+  const deleteAccount = async (userId, label) => {
+    if (!window.confirm(`Permanently delete ${label}'s account? This can't be undone.`)) return;
+    await api.delete(`/admin/users/${userId}`);
     load();
   };
 
@@ -39,6 +72,12 @@ export default function AdminDashboard() {
           + Broadcast Opportunity
         </Link>
       </div>
+
+      {loadError && (
+        <div className="border border-magenta text-magenta text-sm font-mono rounded-lg p-4 mb-8">
+          {loadError}
+        </div>
+      )}
 
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10 font-mono text-sm text-center">
@@ -125,24 +164,108 @@ export default function AdminDashboard() {
         )}
       </div>
 
-      <div className="border border-line rounded-xl p-6">
+      <div className="border border-line rounded-xl p-6 mb-8">
         <h2 className="font-display text-xl tracking-wide mb-4">VERIFY CREATIVES</h2>
         <div className="space-y-3">
+          {creatives.length === 0 && (
+            <p className="text-mute text-sm font-mono">No creatives registered yet.</p>
+          )}
           {creatives.map((c) => (
-            <div key={c._id} className="flex items-center justify-between border-b border-line pb-3">
+            <div key={c._id} className="flex items-center justify-between border-b border-line pb-3 gap-3">
               <div>
-                <p className="text-paper text-sm font-medium">{c.professionalName}</p>
-                <p className="text-mute text-xs font-mono">{c.category} · {c.user?.email}</p>
+                <p className="text-paper text-sm font-medium">
+                  {c.professionalName}
+                  {c.user?.isActive === false && (
+                    <span className="ml-2 text-[10px] font-mono uppercase text-magenta border border-magenta rounded-full px-2 py-0.5">
+                      Suspended
+                    </span>
+                  )}
+                </p>
+                <p className="text-mute text-xs font-mono">
+                  {c.category} · {c.user?.email} · {c.user?.phone || "no phone"}
+                </p>
               </div>
-              <select
-                value={c.verification?.level}
-                onChange={(e) => setLevel(c._id, e.target.value)}
-                className="bg-inkdeep border border-line rounded-lg px-3 py-1.5 text-xs"
-              >
-                {LEVELS.map((l) => (
-                  <option key={l}>{l}</option>
-                ))}
-              </select>
+              <div className="flex items-center gap-2 shrink-0">
+                <select
+                  value={c.verification?.level}
+                  onChange={(e) => setLevel(c._id, e.target.value)}
+                  className="bg-inkdeep border border-line rounded-lg px-3 py-1.5 text-xs"
+                >
+                  {LEVELS.map((l) => (
+                    <option key={l}>{l}</option>
+                  ))}
+                </select>
+                {c.user?.isActive === false ? (
+                  <button
+                    onClick={() => setUserStatus(c.user._id, true)}
+                    className="text-[11px] font-mono border border-leaf text-leaf px-2 py-1.5 rounded-lg"
+                  >
+                    Reactivate
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setUserStatus(c.user._id, false)}
+                    className="text-[11px] font-mono border border-line text-mute px-2 py-1.5 rounded-lg hover:border-magenta hover:text-magenta"
+                  >
+                    Suspend
+                  </button>
+                )}
+                <button
+                  onClick={() => deleteAccount(c.user._id, c.professionalName)}
+                  className="text-[11px] font-mono border border-line text-mute px-2 py-1.5 rounded-lg hover:border-magenta hover:text-magenta"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="border border-line rounded-xl p-6">
+        <h2 className="font-display text-xl tracking-wide mb-4">CLIENTS</h2>
+        <div className="space-y-3">
+          {clients.length === 0 && (
+            <p className="text-mute text-sm font-mono">No clients registered yet.</p>
+          )}
+          {clients.map((c) => (
+            <div key={c._id} className="flex items-center justify-between border-b border-line pb-3 gap-3">
+              <div>
+                <p className="text-paper text-sm font-medium">
+                  {c.companyName || c.user?.fullName}
+                  {c.user?.isActive === false && (
+                    <span className="ml-2 text-[10px] font-mono uppercase text-magenta border border-magenta rounded-full px-2 py-0.5">
+                      Suspended
+                    </span>
+                  )}
+                </p>
+                <p className="text-mute text-xs font-mono">
+                  {c.user?.email} · {c.user?.phone || "no phone"}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {c.user?.isActive === false ? (
+                  <button
+                    onClick={() => setUserStatus(c.user._id, true)}
+                    className="text-[11px] font-mono border border-leaf text-leaf px-2 py-1.5 rounded-lg"
+                  >
+                    Reactivate
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setUserStatus(c.user._id, false)}
+                    className="text-[11px] font-mono border border-line text-mute px-2 py-1.5 rounded-lg hover:border-magenta hover:text-magenta"
+                  >
+                    Suspend
+                  </button>
+                )}
+                <button
+                  onClick={() => deleteAccount(c.user._id, c.companyName || c.user?.fullName)}
+                  className="text-[11px] font-mono border border-line text-mute px-2 py-1.5 rounded-lg hover:border-magenta hover:text-magenta"
+                >
+                  Delete
+                </button>
+              </div>
             </div>
           ))}
         </div>

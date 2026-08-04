@@ -13,7 +13,7 @@ router.post("/register", async (req, res) => {
   try {
     const { fullName, email, password, role, phone, category } = req.body;
 
-    if (!fullName || !email || !password || !role) {
+    if (!fullName || !email || !password || !role || !phone) {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
@@ -51,6 +51,9 @@ router.post("/login", async (req, res) => {
     const user = await User.findOne({ email });
     if (!user || !(await user.matchPassword(password))) {
       return res.status(401).json({ message: "Invalid email or password" });
+    }
+    if (user.isActive === false) {
+      return res.status(403).json({ message: "This account has been suspended. Contact TIVITI support." });
     }
     res.json({
       _id: user._id,

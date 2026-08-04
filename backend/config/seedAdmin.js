@@ -4,7 +4,7 @@ import User from "../models/User.js";
 // admin if it already exists as a creative/client. Safe to run every
 // server start — it's a no-op once the account is already an admin.
 const seedAdmin = async () => {
-  const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME } = process.env;
+  const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME, ADMIN_PHONE } = process.env;
   if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
     console.log("No ADMIN_EMAIL/ADMIN_PASSWORD set — skipping admin seed.");
     return;
@@ -17,6 +17,7 @@ const seedAdmin = async () => {
       fullName: ADMIN_NAME || "Admin",
       email: ADMIN_EMAIL,
       password: ADMIN_PASSWORD,
+      phone: ADMIN_PHONE || "0000000000",
       role: "admin",
     });
     console.log(`Admin account created: ${ADMIN_EMAIL}`);
