@@ -1,18 +1,24 @@
 import { Link } from "react-router-dom";
+import useCountdown from "../hooks/useCountdown.js";
 
 export default function OpportunityCard({ opp }) {
-  const daysLeft = Math.ceil((new Date(opp.deadline) - new Date()) / 86400000);
+  const { label, expired, hours, days } = useCountdown(opp.deadline);
+  const urgent = !expired && !days && hours < 3;
 
   return (
     <Link
       to={`/opportunities/${opp._id}`}
-      className="group block bg-inkdeep border border-line rounded-2xl p-5 hover:border-magenta/60 transition-colors"
+      className={`group block border rounded-2xl p-5 transition-colors ${
+        expired
+          ? "bg-inkdeep border-line opacity-60"
+          : "bg-inkdeep border-line hover:border-magenta/60"
+      }`}
     >
       <div className="flex items-center justify-between">
         <span className="font-mono text-[11px] uppercase tracking-wider text-magenta">
           {opp.category}
         </span>
-        {opp.featured && (
+        {opp.featured && !expired && (
           <span className="font-mono text-[10px] uppercase text-tangerine border border-tangerine rounded-full px-2 py-0.5">
             Featured
           </span>
@@ -28,9 +34,11 @@ export default function OpportunityCard({ opp }) {
       </p>
 
       <div className="flex items-center justify-between mt-4 font-mono text-sm">
-        <span className="text-tangerine">₦{opp.budget?.toLocaleString()}</span>
-        <span className={daysLeft <= 3 ? "text-magenta" : "text-mute"}>
-          {daysLeft > 0 ? `${daysLeft}d left` : "Closing"}
+        <span className={expired ? "text-mute line-through" : "text-tangerine"}>
+          ₦{opp.budget?.toLocaleString()}
+        </span>
+        <span className={expired ? "text-mute font-semibold" : urgent ? "text-magenta" : "text-mute"}>
+          {label}
         </span>
       </div>
     </Link>

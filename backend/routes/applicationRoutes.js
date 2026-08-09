@@ -18,6 +18,9 @@ router.post("/", protect, requireRole("creative"), async (req, res) => {
     if (!opportunity || opportunity.status !== "Open") {
       return res.status(400).json({ message: "This opportunity is not open for applications" });
     }
+    if (new Date(opportunity.deadline) <= new Date()) {
+      return res.status(400).json({ message: "This opportunity's deadline has passed" });
+    }
 
     const application = await Application.create({
       opportunity: opportunityId,

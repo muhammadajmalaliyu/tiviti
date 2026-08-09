@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../api/client.js";
 import { useAuth } from "../api/AuthContext.jsx";
+import useCountdown from "../hooks/useCountdown.js";
 
 export default function OpportunityDetail() {
   const { id } = useParams();
@@ -9,6 +10,7 @@ export default function OpportunityDetail() {
   const [opp, setOpp] = useState(null);
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState("");
+  const { label, expired } = useCountdown(opp?.deadline);
 
   useEffect(() => {
     api.get(`/opportunities/${id}`).then((res) => setOpp(res.data));
@@ -28,11 +30,20 @@ export default function OpportunityDetail() {
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-16">
-      <span className="font-mono text-xs uppercase tracking-wider text-magenta">{opp.category}</span>
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <span className="font-mono text-xs uppercase tracking-wider text-magenta">{opp.category}</span>
+        <span className={`font-mono text-xs uppercase px-3 py-1 rounded-full border ${
+          expired ? "border-line text-mute" : "border-tangerine text-tangerine"
+        }`}>
+          {label}
+        </span>
+      </div>
       <h1 className="font-display text-4xl tracking-wide mt-2 mb-4">{opp.title}</h1>
 
       <div className="flex flex-wrap gap-6 font-mono text-sm text-mute mb-8">
-        <span className="text-tangerine">₦{opp.budget?.toLocaleString()}</span>
+        <span className={expired ? "text-mute line-through" : "text-tangerine"}>
+          ₦{opp.budget?.toLocaleString()}
+        </span>
         <span>{opp.remote ? "Remote" : opp.location}</span>
         <span>Deadline {new Date(opp.deadline).toLocaleDateString()}</span>
         <span>{opp.duration}</span>
@@ -54,7 +65,11 @@ export default function OpportunityDetail() {
         </ul>
       </div>
 
-      {user?.role === "creative" && (
+      {expired ? (
+        <p className="border border-line rounded-lg p-4 text-mute text-sm font-mono">
+          This opportunity has closed and is no longer accepting applications.
+        </p>
+      ) : user?.role === "creative" ? (
         <form onSubmit={apply} className="space-y-3">
           <textarea
             placeholder="Say a bit about why you're a fit for this (optional)"
@@ -71,8 +86,9 @@ export default function OpportunityDetail() {
           </button>
           {status && <p className="text-sm text-tangerine">{status}</p>}
         </form>
+      ) : (
+        !user && <p className="text-mute text-sm">Sign in as a creative to apply.</p>
       )}
-      {!user && <p className="text-mute text-sm">Sign in as a creative to apply.</p>}
     </div>
   );
 }

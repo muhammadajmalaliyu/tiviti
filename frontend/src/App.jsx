@@ -8,6 +8,8 @@ import About from "./pages/About.jsx";
 import Contact from "./pages/Contact.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
 import OpportunityBoard from "./pages/OpportunityBoard.jsx";
 import OpportunityDetail from "./pages/OpportunityDetail.jsx";
 import PostOpportunity from "./pages/PostOpportunity.jsx";
@@ -28,6 +30,8 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
 
           <Route path="/opportunities" element={<OpportunityBoard />} />
           <Route path="/opportunities/:id" element={<OpportunityDetail />} />

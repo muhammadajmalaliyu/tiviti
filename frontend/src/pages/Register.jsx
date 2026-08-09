@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../api/AuthContext.jsx";
+import GoogleButton from "../components/GoogleButton.jsx";
 
 const CATEGORIES = [
   "Voice-over",
@@ -24,6 +25,7 @@ export default function Register() {
     category: "Voice-over",
   });
   const [error, setError] = useState("");
+  const [googleError, setGoogleError] = useState("");
   const { register } = useAuth();
   const navigate = useNavigate();
 
@@ -31,7 +33,7 @@ export default function Register() {
     e.preventDefault();
     setError("");
     try {
-      const data = await register({ ...form, role });
+      await register({ ...form, role });
       navigate(role === "creative" ? "/dashboard/creative" : "/dashboard/client");
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
@@ -110,6 +112,30 @@ export default function Register() {
           Create Account
         </button>
       </form>
+
+      <div className="flex items-center gap-3 my-6">
+        <div className="h-px flex-1 bg-line" />
+        <span className="text-xs text-mute font-mono uppercase">or</span>
+        <div className="h-px flex-1 bg-line" />
+      </div>
+
+      {form.phone ? (
+        <div className="flex justify-center">
+          <GoogleButton mode="register" role={role} phone={form.phone} category={form.category} onError={setGoogleError} />
+        </div>
+      ) : (
+        <p className="text-mute text-xs text-center font-mono">
+          Fill in your phone number above to sign up with Google instead.
+        </p>
+      )}
+      {googleError && <p className="text-magenta text-sm text-center mt-2">{googleError}</p>}
+
+      <p className="text-center text-sm text-mute mt-8">
+        Already have an account?{" "}
+        <Link to="/login" className="text-tangerine hover:underline">
+          Sign in
+        </Link>
+      </p>
     </div>
   );
 }

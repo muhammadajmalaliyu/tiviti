@@ -23,13 +23,21 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  // Used by Google sign-in — the caller already has the auth payload back
+  // from the API and just needs it persisted into session state.
+  const setSession = (data) => {
+    localStorage.setItem("tiviti_user", JSON.stringify(data));
+    setUser(data);
+    return data;
+  };
+
   const logout = () => {
     localStorage.removeItem("tiviti_user");
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, register, logout, setSession }}>
       {children}
     </AuthContext.Provider>
   );
