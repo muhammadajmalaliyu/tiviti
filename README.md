@@ -65,13 +65,19 @@ App runs on `http://localhost:5173`. It talks to the API at
 var if needed.
 
 ### First admin account
-There's no public admin signup (by design — clients shouldn't be able to
-self-promote to admin). Register a normal account, then in MongoDB set that
-user's `role` field to `"admin"` directly, e.g. via MongoDB Atlas's
-Data Explorer or `mongosh`:
-```js
-db.users.updateOne({ email: "you@example.com" }, { $set: { role: "admin" } })
+No manual database editing needed. Add three lines to your backend `.env`:
 ```
+ADMIN_NAME=Your Name
+ADMIN_EMAIL=admin@tiviti.local
+ADMIN_PASSWORD=pick-a-real-password
+```
+Every time the backend starts (`npm run dev` / `npm start`), it checks for a
+user with that email — creating it as an admin if it doesn't exist yet, or
+promoting it to admin if it already exists as a creative/client. Just log in
+with that email and password at `/login`, and your navbar name will link
+straight to `/admin`.
+
+Change `ADMIN_PASSWORD` before deploying anywhere beyond your own machine.
 
 ---
 
@@ -109,3 +115,37 @@ is already stubbed in `backend/.env.example`; wire it into
   `wallet.totalEarned` when the client marks the job "Completed"
 - No listing fees, no subscriptions — commission is the only revenue path
   in this MVP, matching the concept doc's "No Job = No Commission" principle
+
+---
+
+## 6. Setting up "Forgot Password" (real emails)
+
+Uses SMTP via Nodemailer. Easiest option — Gmail:
+1. Turn on 2-Step Verification on the Gmail account you want to send from
+2. Create an App Password at https://myaccount.google.com/apppasswords
+3. In `backend/.env`, set `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`,
+   `EMAIL_USER=your@gmail.com`, `EMAIL_PASS=<the 16-char app password>`,
+   `EMAIL_FROM=your@gmail.com`
+
+Any other SMTP provider (SendGrid, Mailgun, etc.) works the same way — just
+swap the host/port/credentials. If these vars aren't set, the "forgot
+password" endpoint still responds successfully (so it doesn't leak which
+emails are registered) but logs a warning instead of actually sending —
+useful for local dev without email configured.
+
+## 7. Setting up "Sign in with Google"
+
+1. Go to https://console.cloud.google.com/apis/credentials
+2. Create an OAuth Client ID → Application type: **Web application**
+3. Under "Authorized JavaScript origins," add every URL the app will run on:
+   `http://localhost:5173` and your live Vercel URL (e.g. `https://tiviti.vercel.app`)
+4. Copy the Client ID into **both**:
+   - `backend/.env` → `GOOGLE_CLIENT_ID=...`
+   - `frontend/.env` → `VITE_GOOGLE_CLIENT_ID=...` (same value)
+5. Restart both dev servers (frontend needs a restart for new `VITE_` vars
+   to take effect; on Vercel, redeploy after adding the env var there too)
+
+New accounts created via Google still require a phone number — the
+Register page collects it in the same form before showing the Google
+button. The Login page's Google button only signs people into *existing*
+accounts; if no account is found it tells them to register first.
