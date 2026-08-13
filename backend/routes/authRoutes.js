@@ -9,7 +9,8 @@ import { sendEmail } from "../config/sendEmail.js";
 
 const router = express.Router();
 
-const genToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "30d" });
+const genToken = (id) =>
+  jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "30d" });
 
 const authPayload = (user) => ({
   _id: user._id,
@@ -41,7 +42,8 @@ router.post("/register", async (req, res) => {
     }
 
     const exists = await User.findOne({ email });
-    if (exists) return res.status(400).json({ message: "Email already registered" });
+    if (exists)
+      return res.status(400).json({ message: "Email already registered" });
 
     const user = await User.create({ fullName, email, password, role, phone });
     await createProfileForRole(user, role, category);
@@ -61,7 +63,11 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password" });
     }
     if (user.isActive === false) {
-      return res.status(403).json({ message: "This account has been suspended. Contact TIVITI support." });
+      return res
+        .status(403)
+        .json({
+          message: "This account has been suspended. Contact TIVITI support.",
+        });
     }
     res.json(authPayload(user));
   } catch (err) {
@@ -72,15 +78,22 @@ router.post("/login", async (req, res) => {
 // POST /api/auth/google
 // body: { credential }              -> login with an existing Google-linked account
 // body: { credential, role, phone } -> sign up a new account via Google
-const googleClient = process.env.GOOGLE_CLIENT_ID ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID) : null;
+const googleClient = process.env.GOOGLE_CLIENT_ID
+  ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
+  : null;
 
 router.post("/google", async (req, res) => {
   try {
     if (!googleClient) {
-      return res.status(500).json({ message: "Google sign-in isn't configured on the server yet." });
+      return res
+        .status(500)
+        .json({
+          message: "Google sign-in isn't configured on the server yet.",
+        });
     }
     const { credential, role, phone, category } = req.body;
-    if (!credential) return res.status(400).json({ message: "Missing Google credential" });
+    if (!credential)
+      return res.status(400).json({ message: "Missing Google credential" });
 
     const ticket = await googleClient.verifyIdToken({
       idToken: credential,
@@ -93,7 +106,11 @@ router.post("/google", async (req, res) => {
 
     if (user) {
       if (user.isActive === false) {
-        return res.status(403).json({ message: "This account has been suspended. Contact TIVITI support." });
+        return res
+          .status(403)
+          .json({
+            message: "This account has been suspended. Contact TIVITI support.",
+          });
       }
       if (!user.googleId) {
         user.googleId = googleId;
@@ -105,10 +122,17 @@ router.post("/google", async (req, res) => {
 
     // No existing account — this is a sign-up. Needs role + phone to proceed.
     if (!role) {
-      return res.status(404).json({ message: "No account found for this Google email. Please sign up first." });
+      return res
+        .status(404)
+        .json({
+          message:
+            "No account found for this Google email. Please sign up first.",
+        });
     }
     if (!phone) {
-      return res.status(400).json({ message: "Phone number is required to create an account." });
+      return res
+        .status(400)
+        .json({ message: "Phone number is required to create an account." });
     }
 
     user = await User.create({
@@ -133,7 +157,10 @@ router.post("/google", async (req, res) => {
 router.post("/forgot-password", async (req, res) => {
   try {
     const { email } = req.body;
-    const genericMessage = { message: "If an account exists for that email, a reset link has been sent." };
+    const genericMessage = {
+      message:
+        "If an account exists for that email, a reset link has been sent.",
+    };
 
     const user = await User.findOne({ email });
     if (!user || user.authProvider === "google") {
@@ -141,7 +168,10 @@ router.post("/forgot-password", async (req, res) => {
     }
 
     const rawToken = crypto.randomBytes(32).toString("hex");
-    user.resetPasswordToken = crypto.createHash("sha256").update(rawToken).digest("hex");
+    user.resetPasswordToken = crypto
+      .createHash("sha256")
+      .update(rawToken)
+      .digest("hex");
     user.resetPasswordExpires = Date.now() + 60 * 60 * 1000; // 1 hour
     await user.save();
 
@@ -168,17 +198,24 @@ router.post("/reset-password/:token", async (req, res) => {
   try {
     const { password } = req.body;
     if (!password || password.length < 6) {
-      return res.status(400).json({ message: "Password must be at least 6 characters" });
+      return res
+        .status(400)
+        .json({ message: "Password must be at least 6 characters" });
     }
 
-    const hashedToken = crypto.createHash("sha256").update(req.params.token).digest("hex");
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(req.params.token)
+      .digest("hex");
     const user = await User.findOne({
       resetPasswordToken: hashedToken,
       resetPasswordExpires: { $gt: Date.now() },
     });
 
     if (!user) {
-      return res.status(400).json({ message: "This reset link is invalid or has expired." });
+      return res
+        .status(400)
+        .json({ message: "This reset link is invalid or has expired." });
     }
 
     user.password = password;
